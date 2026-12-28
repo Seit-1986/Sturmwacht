@@ -1,0 +1,21 @@
+[ 'HTML', 'Vollbild beenden', true, undefined, undefined ]
+[ 'window', 'Vollbild einschalten', true, undefined, undefined ]
+[ 'HTML', 'Vollbild beenden', false, 'Vollbild beenden', undefined ]
+[
+  'window',
+  'Vollbild einschalten',
+  false,
+  'Vollbild einschalten',
+  undefined
+]
+[ 'HTML', 'Vollbild beenden', true, 'Vollbild beenden', 'CANVAS' ]
+[
+  'window',
+  'Vollbild einschalten',
+  true,
+  'Vollbild einschalten',
+  'CANVAS'
+]
+[ 'HTML', 'Vollbild beenden', true, undefined, 'CANVAS' ]
+[ 'window', 'Vollbild einschalten', true, undefined, 'CANVAS' ]
+tests passed

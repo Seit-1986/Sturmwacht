@@ -1,0 +1,77 @@
+let kitty,reinforce=12
+const aquatic=id=>id===22||id===23
+function hidden(x,z){
+ return actives().every(p=>{
+  const dx=x-p.x,dz=z-p.z,d=hypot(dx,dz)
+  return d>11&&dx*sin(p.yaw)-dz*cos(p.yaw)<-.1*d
+ })
+}
+function openSpot(cx=0,cz=0,lo=1,hi=51,unseen=false,fish=false){
+ for(let j=0;j<90;j++){
+  let a=rand()*tau,d=range(lo,hi),x=cx+cos(a)*d,z=cz+sin(a)*d
+  if(unseen&&!hidden(x,z)||wet(x,z)!==fish||collide(x,z,1.05))continue
+  if(!shelters.some(u=>hypot(u.x-x,u.z-z)<3)&&!mobs.some(m=>m.live&&hypot(m.x-x,m.z-z)<1.9))return {x,z}
+ }
+ return unseen?null:spot(cx,cz,1)
+}
+function spawn(id,x,z,name){
+ let body=actor(scene,id)
+ let a={id,x,z,name,home:{x,z},body,hp:kinds[id][1],live:id!==10||s.night,phase:rand()*8,walk:0,wander:0,cd:range(.2,1.3),turn:rand()*tau,hurt:0,respawn:0,follow:false}
+ body.position.set(x,0,z);body.rotation.y=Math.atan2(-x,14-z);animateActor(body,1,.62,id);body.visible=a.live
+ mobs.push(a);return a
+}
+function seedMobs(){
+ for(let m of mobs)m.body.removeFromParent()
+ mobs.length=0;reinforce=12
+ for(let [x,z,id,name] of [[-1.77,7.32,s.realm===1?5:0],[.82,4.35,s.realm===2?3:1],[4.2,-4.6,11],[3.53,7.7,14],[-1.2,28,12,'Nika'],[12,-8,13,'Jaro · VIP'],[-6,-7,11],[-3,32,14],[1,40,11],[25,-7,14],[-3,-14,8],[1,36,3],[15,29,6],[-18,25,0],[18,-8,7],[-13,-7,2],[-21,9,9]]){
+  let u=spot(x,z);spawn(id,u.x,u.z,name)
+ }
+ for(let i=0;i<43;i++){
+  let [cx,cz,id]=i===0?[78,77,21]:i<6?[78,77,20]:i<10?[-83,-62,i%2?18:19]:i<14?[74,-73,17]:i<18?[-4,-54,16]:[range(-89,89),pick([-87,82,43,-35]),pick([0,2,4,5,6,9,10,16,17,18,19,20])]
+  let u=openSpot(cx,cz,2,12)
+  if(hypot(u.x,u.z-14)>20)spawn(id,u.x,u.z)
+ }
+ if(s.realm!==2){
+  let [x,z]=s.realm?[-38,-31]:[-32,72]
+  for(let i=0;i<6;i++)spawn(i%2+22,x+13*cos(i),z+13*sin(i))
+ }
+ kitty=mobs.find(a=>a.id===14);kitty.follow=ownedCat
+}
+seedMobs()
+const sz=233,center=116*sz+116,idx=(x,z)=>Math.round(x)+sz*Math.round(z)+center
+const dirs=[1,-1,sz,-sz]
+function seek(a,p){
+ if(!regionMap.grid){
+  const grid=regionMap.grid=new Uint8Array(sz*sz)
+  for(let z=-116;z<=116;z++)for(let x=-116;x<=116;x++)if(wet(x,z)||Math.max(Math.abs(x),Math.abs(z))>=115)grid[idx(x,z)]=1
+  for(let u of blocks){
+   let X=Math.min(115,u.x+u.w+1.02),Z=Math.min(115,u.z+u.d+1.02)
+   for(let z=Math.max(-115,Math.ceil(u.z-u.d-1.02));z<=Z;z++)for(let x=Math.max(-115,Math.ceil(u.x-u.w-1.02));x<=X;x++)grid[idx(x,z)]=1
+  }
+ }
+ if(!p.route||p.route.map!==regionMap||t>p.route.time){
+  let values=new Uint16Array(sz*sz),queue=new Int32Array(sz*sz),i=0,n=0,grid=regionMap.grid
+  for(let r=0;r<=4&&!n;r++)for(let z=-r;z<=r;z++)for(let x=-r;x<=r;x++){
+   let k=idx(p.x+x,p.z+z)
+   if(!grid[k]&&Math.max(Math.abs(p.x+x),Math.abs(p.z+z))<115){values[k]=1;queue[n++]=k}
+  }
+  while(i<n){
+   let k=queue[i++];if(values[k]>63)break
+   for(let d of dirs)if(!grid[k+d]&&!values[k+d]){values[k+d]=values[k]+1;queue[n++]=k+d}
+  }
+  p.route={map:regionMap,time:t+.33,values}
+ }
+ let val=p.route.values,cost=Infinity,angle
+ for(let z=Math.round(a.z)-2;z<=a.z+2;z++)for(let x=Math.round(a.x)-2;x<=a.x+2;x++){
+  let value=val[idx(x,z)],dx=x-a.x,dz=z-a.z,d=hypot(dx,dz)
+  if(!value||d<.32||d>2.65||value+d*.51>=cost)continue
+  if(collide(a.x+.45*dx,a.z+.45*dz,.81)||wet(a.x+.45*dx,a.z+.45*dz))continue
+  cost=value+d*.51;angle=Math.atan2(dx,dz)
+ }
+ return angle
+}
+function walkMob(a,dx,dz){
+ let fish=aquatic(a.id),r=a.id===16?.84:.39
+ if(wet(a.x+dx,a.z)===fish&&!collide(a.x+dx,a.z,r))a.x+=dx
+ if(wet(a.x,a.z+dz)===fish&&!collide(a.x,a.z+dz,r))a.z+=dz
+}

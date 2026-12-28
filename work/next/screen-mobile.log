@@ -1,0 +1,4 @@
+[ 'HTML', 'Vollbild beenden', true, undefined, undefined ]
+[ 'window', 'Vollbild einschalten', true, undefined, undefined ]
+[ 'HTML', 'Vollbild beenden', false, 'Vollbild beenden', undefined ]
+tests passed

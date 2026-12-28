@@ -1,0 +1,78 @@
+▲ [WARNING] Using direct eval with a bundler is not recommended and may cause problems [direct-eval]
+
+    <stdin>:1018:20:
+      1018 │ window.check=(str)=>eval(str);
+           ╵                     ~~~~
+
+  You can read more about direct eval and bundling here: https://esbuild.github.io/link/direct-eval
+
+fresh [
+  [ 'field', '', 20, 0, 0, 14, 6, 0, 0, 0 ],
+  2,
+  [
+    1, 0, 0, 0, 0,
+    0, 0, 0, 0
+  ],
+  [
+    false, false,
+    false, false,
+    false, false,
+    false
+  ]
+]
+weapons [
+  [
+    10000, 1, 1,
+        1, 1, 1,
+        1, 1, 1
+  ],
+  [
+    1, 3, 3, 3, 3,
+    3, 3, 3, 3
+  ],
+  8,
+  3183
+]
+needs [ 19, 10, 10, 12, [ 0, 0 ], 49.99 ]
+shore [ -32, 92.50156800000161, false, true, [] ]
+pathfinding [ 35, 35, [] ]
+puzzles [
+  [ 0, 0, 'field', 'ABC', true, '2,2|-3,-7|1,-19', 'duel' ],
+  [ 1, 0, 'field', 'BAC', true, '60,83|71,70|89,76', 'duel' ],
+  [ 2, 0, 'field', 'AB', true, '-11,79|-55,80', 'duel' ],
+  [ 3, 1, 'field', 'CAB', true, '-34,-10|-17,-36|-58,-22', 'duel' ],
+  [ 4, 1, 'field', 'ABCD', true, '0,0|22,0|36,-22|4,-33', 'duel' ],
+  [
+    5,
+    1,
+    'field',
+    'ACDB',
+    true,
+    '54,-50|76,-55|89,-77|62,-89',
+    'duel'
+  ],
+  [ 6, 2, 'field', 'A', true, '0,-23', 'duel' ],
+  [ 7, 2, 'field', 'CBA', true, '-67,21|0,21|67,20', 'duel' ],
+  [ 8, 2, 'field', 'ABCD', true, '0,82|84,0|0,-68|-81,0', 'duel' ],
+  [
+    9,
+    2,
+    'field',
+    'ACEBD',
+    true,
+    '0,-64|25,-46|16,-17|-17,-16|-25,-46',
+    'duel'
+  ]
+]
+oldsave 0
+[
+  5,
+  711,
+  [
+    3, 1, 2, 3, 1,
+    1, 1, 2, 0
+  ],
+  1,
+  3,
+  7
+]

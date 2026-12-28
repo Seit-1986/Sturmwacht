@@ -1,0 +1,37 @@
+import {chromium} from 'playwright-core'
+import fs from 'node:fs'
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
+const p=await b.newPage({viewport:{width:960,height:620},acceptDownloads:true});p.setDefaultTimeout(45000)
+const errors=[]
+p.on('pageerror',e=>errors.push(String(e)))
+p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+const info=async(label)=>console.log(label,await p.evaluate(()=>[document.title,document.querySelector('main').hidden,document.querySelector('h1')?.innerText,document.pointerLockElement?.tagName]))
+try{
+ await p.goto('http://127.0.0.1:3000/')
+ await p.waitForSelector('#load',{state:'hidden'})
+ await info('Loaded')
+ await p.mouse.click(480,480)
+ await p.waitForTimeout(500)
+ await info('Click')
+ await p.keyboard.press('b')
+ await p.waitForSelector('#heading');await info('Shop')
+ await p.screenshot({path:'realladen.png'})
+ await p.getByRole('button',{name:'Weiterspielen'}).click()
+ await p.keyboard.press('p')
+ await p.waitForSelector('#heading');await info('Pause')
+ const received=p.waitForEvent('download')
+ await p.locator('.offline').click()
+ const dl=await received
+ await dl.saveAs('retrieved.zip');console.log('Download',dl.suggestedFilename(),fs.statSync('retrieved.zip').size)
+ await p.getByText('Zu zweit am Mac spielen',{exact:true}).click()
+ await p.getByText('Gemeinsam starten',{exact:true}).click()
+ await p.keyboard.down('ArrowUp');await p.waitForTimeout(460);await p.keyboard.up('ArrowUp')
+ await info('Split')
+ await p.keyboard.press('p')
+ await p.getByText('Alleine weiterspielen',{exact:true}).click()
+ await p.keyboard.press('h')
+ await info('Bag');await p.getByText('Steuerung',{exact:true}).click()
+ await p.getByText('Menü',{exact:true}).click()
+ await p.getByText('Ton ausschalten',{exact:true}).click()
+ console.log('Saved',await p.evaluate(()=>localStorage.getItem('sturmwacht-v1')))
+}finally{console.log('Errors',errors);await b.close()}

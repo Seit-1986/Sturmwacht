@@ -1,0 +1,125 @@
+function challenge(){
+ if(s.phase!=='field'||!ready(s))return
+ clearHazards()
+ regionMap.root.visible=false;s.field.visible=false;stageArena.start(s.stage)
+ sky.sky.material.uniforms.night.value=.94;sky.sun.color.set(0xffc7aa);sky.hemi.color.set(0xbbb5ff)
+ sky.hemi.intensity=2.14;sky.sun.intensity=2.6;scene.fog.color.set(0x472952);renderer.shadowMap.needsUpdate=true
+ s.phase='duel';s.timer=10;nextAttack=1.57;s.open=false;s.sucking=false
+ s.guard=0;s.phaseLimit=2;s.outerMax=s.outer=Math.round([800,1150,1560,2120,2610,3390,3950,4890,5720,6950][s.stage]*(s.duo?1.46:1))
+ s.wave=0;s.combo=false;s.turn=0;s.callout='';s.warn=warnings;s.slam=0;s.pull=0;sigil.visible=true
+ actives().forEach(p=>resetPlayer(p,true));mobs.forEach(a=>a.body.visible=false)
+ sound(115,1.1,'sawtooth',45,.084);bossPose()
+}
+function zone(x,z,delay,r=2,w=0,d=0,hole=0,linger=0){
+ let obj=group(scene,x,.11,z)
+ let mat=new T.MeshBasicMaterial({color:0xff2047,transparent:true,opacity:.61,side:T.DoubleSide,depthWrite:false})
+ let shape=w?new T.PlaneGeometry(w,d):new T.RingGeometry(hole,r,48)
+ let mesh=new T.Mesh(shape,mat);mesh.rotation.x=-pi/2;obj.add(mesh)
+ let rim=new T.LineSegments(new T.EdgesGeometry(shape),new T.LineBasicMaterial({color:0xffaf69}))
+ rim.rotation.x=-pi/2;obj.add(rim)
+ let w0={obj,x,z,w,d,r,life:delay,linger,hole,hit:false}
+ w0.contains=p=>w?Math.abs(p.x-x)<w/2&&Math.abs(p.z-z)<d/2:dist(w0,p)<r&&dist(w0,p)>=hole
+ warnings.push(w0)
+}
+function discard(w){
+ w.obj.removeFromParent()
+ for(let o of w.obj.children){o.geometry.dispose();o.material.dispose()}
+ warnings.splice(warnings.indexOf(w),1)
+}
+function attack(){
+ let k=s.stage,n=2-s.phaseLimit,pat=patterns[k],move=pat.moves[(s.turn++)%pat.moves.length]
+ let delay=1.43-.034*k-.095*n
+ nextAttack=delay+1.23-.13*n-.032*k
+ let team=actives().filter(p=>p.hp),first=team[0]
+ if(!first)return
+ s.callout=pat.name;s.slam=delay;s.move=move;s.center=first.x
+ sound(346,.51,'triangle',700,.077)
+ if(move==='wave'||move==='double'){
+  s.wave=1.21;s.combo=move==='double';nextAttack=s.combo?3.29:2.26;return
+ }
+ if(move==='rows'||move==='columns'){
+  for(let i=-1;i<=1;i++)move==='columns'?zone(clamp(first.x,-5.7,5.7)+i*5.4,14,delay,0,2.88,14.2):zone(0,clamp(first.z,9,19)+i*4.9,delay,0,16.3,2.64)
+  s.callout=move==='columns'?'Zur Seite ausweichen':'Vor oder zurück laufen'
+ }else if(move==='half'){
+  zone(first.x<0?-4:4,14,2,0,8.2,14.2)
+  s.callout=first.x<0?'Nach rechts!':'Nach links!'
+ }else if(move==='ring'){
+  zone(0,14,delay+.4,7.6,0,0,3.18);s.callout='In die Mitte oder ganz raus!'
+ }else if(move==='pull'){
+  s.pull=delay+.6;zone(0,14,s.pull,3.81);s.callout='Lauf vom Zentrum weg!'
+ }else for(let p of team){
+  if(move==='lane'||move==='cross'||move==='triple'){
+   zone(p.x,14,delay,0,move==='lane'?5:3.6,14.2)
+   if(move!=='lane')zone(0,p.z,delay,0,16.2,3.48)
+   if(move==='triple')zone(0,14,delay+.32,3.65)
+   s.callout=move==='lane'?'Feuerbahn · zur Seite!':'Diagonal ausweichen!'
+  }else{
+   zone(p.x,p.z,delay,2.31+n*.19,0,0,0,move==='pool'?3.26:0)
+   if(move==='sting'||move==='storm'){
+    for(let i of [-1,1])zone(p.x+i*4.2,p.z,delay+.23,2.1)
+    s.callout='Vor oder zurück laufen!'
+   }else if(n)for(let i=0;i<n;i++)zone(p.x+(i?-4:4),p.z+sin(t)*3,delay+.27,2.32)
+  }
+ }
+ if(n===2&&k>=3&&move!=='pull'&&move!=='half'&&s.turn%2===0)s.wave=1.21
+}
+function bossPose(){
+ let a=bossModel.a,k=s.stage,hit=Math.max(0,1-s.timer/1.6),strength=3-s.phaseLimit,
+ surge=s.slam>-.46&&s.slam<.43?Math.pow(cos(s.slam*3.4),2):0
+ let x=sin(t*(.53+k*.035))*(1.74+strength*.38),flyY=k===3||k===5?sin(t*2.7)*1.3:sin(t*1.67)*.52
+ a.position.set(x*(1-hit),5.41+flyY-surge*1.19,-5.61+surge*2.62+hit*4.2)
+ a.scale.setScalar(k===0?.97:k===9?.91:1.04)
+ a.rotation.set((k===0?.29:.09)+.09*surge,-x*.069,.079*sin(t*1.54))
+ sigil.position.set(a.position.x+cos(t*1.5)*.81,4.27+flyY*.65+sin(2.1*t)*.46,1.47+surge*.72)
+ sigil.rotation.z=sin(t*2.65)*.17;sigil.visible=s.timer>1.6
+}
+function duel(dt){
+ stageArena.tick(t,dt,s);s.guard-=dt;s.slam-=dt
+ glyph.material.color.set(s.guard>0?0x40b3ff:0xffffff)
+ if(!s.outer){
+  if(!s.sucking){clearHazards();s.wave=0;s.sucking=true;s.timer=1.59;sound(68,1.52,'sawtooth',510,.077)}
+  s.timer-=dt
+  for(let p of actives()){
+   let f=clamp(1-s.timer/1.6,0,1)
+   p.danger=false;p.yaw*=.79;p.pitch=.12+f*.245;p.x*=1-dt*3;p.z+=(-1-p.z)*dt*1.75;p.y=4.2*f*f
+   if(rand()<.24)effect(p.x+range(-5,5),range(.5,6),p.z-6,patterns[s.stage].tint,.21,.53,-p.x,4,-21)
+  }
+  if(s.timer<=0&&!menu)enterCourse()
+  return
+ }
+ if((nextAttack-=dt)<=0)attack()
+ if(s.pull>0){
+  s.pull-=dt
+  for(let p of actives()){
+   let d=hypot(p.x,p.z-14)||1
+   p.x-=p.x/d*3.17*dt;p.z-=(p.z-14)/d*3.17*dt
+  }
+ }
+ waveFX.visible=s.wave>0
+ if(waveFX.visible){
+  waveFX.position.set(0,.27,14);waveFX.scale.setScalar(Math.max(.02,12*s.wave/1.21))
+  if((s.wave-=dt)<=0){
+   for(let p of actives())if(p.y<.51)damage(p,bosses[s.stage].damage)
+   sound(116,.35,'triangle',48,.154)
+   if(s.combo){s.wave=1.21;s.combo=false}
+  }
+ }
+ for(let w of [...warnings]){
+  w.life-=dt;w.obj.children[0].material.opacity=w.hit?.8:.45+sin(t*22)*.21
+  if(w.life<=0){
+   if(!w.hit){
+    w.hit=true
+    beam(bossModel.a.position.x,bossModel.a.position.y,bossModel.a.position.z,w.x,0,w.z,0xff4631)
+    for(let i=0;i<36;i++){
+     let a=tau*i/36,r=w.hole?range(w.hole,w.r):range(0,w.r)
+     effect(w.x+(w.w?range(-w.w/2,w.w/2):r*cos(a)),.26,w.z+(w.d?range(-w.d/2,w.d/2):r*sin(a)),i%3?patterns[s.stage].tint:0xffcf45,range(.12,.37),range(.21,.56),0,range(1,11),0)
+    }
+    sound(101,.36,'sawtooth',29,.12)
+   }
+   for(let p of actives())if(w.contains(p))damage(p,bosses[s.stage].damage)
+   if(w.life<=-w.linger)discard(w)
+  }
+ }
+ if(!warnings.length)s.callout=''
+ for(let p of actives())p.danger=warnings.some(w=>w.contains(p))
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161527">
+<meta name="robots" content="noindex">
+<title>Sturmwacht – Baller die Zombies ab</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Title;src:url(title.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#111024;color:#fff4d8;font:1rem/1.45 system-ui,sans-serif}
+main{position:relative;display:flex;align-items:flex-end;min-height:100vh;min-height:100svh;isolation:isolate;padding:4.5vw 6vw}
+main:before,main:after{content:"";position:absolute;inset:0;z-index:-1}
+main:before{background:url(falkental.png) 49% 45%/cover}
+main:after{background:linear-gradient(0deg,#100e23 1%,#120f25d4 17%,#100e2330 55%,#16132808 80%)}
+section{width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:26px}
+h1,p{margin:0}h1{font:normal clamp(3rem,8vw,7.8rem)/.98 Title,sans-serif;letter-spacing:-.03em;color:#ffcc45;text-shadow:0 .06em #742f20,0 .09em #130f20;filter:drop-shadow(0 3px 4px #130e27)}
+h1 span{display:block;color:#fffae7;font-size:.44em;letter-spacing:0;text-shadow:0 3px #241729;margin-top:.25em}
+p{margin-top:22px;color:#e3def3;font-size:1rem;font-weight:550}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:27px}
+a{color:inherit;text-underline-offset:.2em}
+.actions a{padding:16px 21px;display:flex;align-items:center;justify-content:center;gap:11px;background:#28213cda;border:2px solid #b2a2b9;border-radius:12px;box-shadow:0 5px #0e0b1c;text-decoration:none;font:1.28rem Title,sans-serif}
+.actions a:first-child{background:linear-gradient(#ffdc62,#ffae31);color:#28192a;border-color:#ffe8a5;box-shadow:0 4px #b65c21,0 6px #0e0b1c}
+.actions a:hover{filter:brightness(1.12)}
+a:focus-visible{outline:4px solid #71f6ed;outline-offset:6px}
+aside{display:grid;justify-items:center;gap:8px;font:1rem Title,sans-serif;text-shadow:0 1px 3px #000}
+aside img{width:clamp(162px,16vw,244px);image-rendering:pixelated;border-radius:10px;background:white;display:block}
+small{display:block;font-size:.9rem;line-height:1.5;color:#d4cbdf;margin-top:17px}
+@media (max-width:760px),(max-height:520px){aside{display:none}main{padding:30px 6vw}h1{font-size:clamp(2.85rem,12.7vw,5rem)}.actions{margin-top:20px}.actions a{padding:12px 16px;font-size:1.17rem}p{margin-top:16px}small{margin-top:14px}}
+@media (orientation:portrait){main:before{bottom:30%;background-position:45% top}main:after{background:linear-gradient(transparent 24%,#100e2370 45%,#111024 70%)}.actions{display:grid;gap:14px}.actions a{min-height:54px}.details{width:100%}main{padding-bottom:max(36px,env(safe-area-inset-bottom))}}
+@media (orientation:landscape) and (max-height:520px){h1{font-size:3.25rem}main{padding:18px 5vw}small{margin-top:10px}.actions{margin-top:11px}p{display:none}}
+</style>
+</head>
+<body>
+<main><section><div class="details">
+<h1>Sturmwacht<span>Baller die Zombies ab</span></h1>
+<p>10 Bosse · 3 Welten · Ohne Anmeldung</p>
+<div class="actions">
+<a href="Sturmwacht.zip" download="Sturmwacht.zip"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Spiel herunterladen</a>
+<a href="spiel.html"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 2l16 10L5 22z"/></svg>Im Browser spielen</a>
+</div>
+<small>ZIP entpacken und Sturmwacht.html öffnen.<br>Am Handy am besten im Browser im Querformat spielen.</small>
+</div><aside><a href="qr.png" download="Sturmwacht-QR.png"><img alt="QR-Code zur Downloadseite" src="qr.png"></a><a href="qr.png" download="Sturmwacht-QR.png">QR-Code speichern</a></aside></section></main>
+</body></html>

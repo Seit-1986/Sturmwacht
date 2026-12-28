@@ -1,0 +1,16 @@
+▲ [WARNING] Using direct eval with a bundler is not recommended and may cause problems [direct-eval]
+
+    <stdin>:1027:20:
+      1027 │ window.check=(str)=>eval(str);
+           ╵                     ~~~~
+
+  You can read more about direct eval and bundling here: https://esbuild.github.io/link/direct-eval
+
+[ 16, 17, 16, 15, 0, 43.65000000000126 ]
+gate [ 0, -1, -38, false, '' ]
+progress [
+  [ 'victory', 3, 1, false, '', 8, 0 ],
+  [ 'victory', 6, 2, false, '', 11, 0 ],
+  [ 'victory', 9, 2, true, 'ABCDE', 11, 11 ]
+]
+spawn [ [ 480, 0, false ], [ 480, 0, false ], [ 480, 0, false ] ]

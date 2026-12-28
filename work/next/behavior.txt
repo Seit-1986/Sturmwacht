@@ -1,0 +1,73 @@
+function updateAI(dt){
+ let live=actives().filter(p=>p.hp>0)
+ if(!live.length)return
+ let nearby=mobs.filter(m=>enemy(m.id)&&m.live&&live.some(p=>dist(p,m)<20)).length
+ if((reinforce-=dt)<0){
+  reinforce=range(6,10)
+  let p=pick(live),a=mobs.find(m=>m.id<10&&m.live&&live.every(q=>dist(m,q)>45)&&hidden(m.x,m.z))
+  if(nearby<3&&a&&!p.safe){
+   let u=openSpot(p.x,p.z,13,16,true)
+   if(u){Object.assign(a,u);a.home=u}
+  }
+ }
+ for(let a of mobs){
+  let id=a.id,def=kinds[id],bad=enemy(id),fish=aquatic(id)
+  if(!a.live){
+   if((id!==10||s.night)&&(a.respawn-=dt)<=0){
+    a.respawn=2.1
+    let u=openSpot(a.home.x,a.home.z,1.9,6.1,true,fish)
+    if(!u||nearby>=4&&live.some(p=>dist(p,u)<21))continue
+    a.husk=undefined;if(a.id===18){a.body.getObjectByName('coreLight').visible=true;a.body.getObjectByName('broken').visible=false}
+    Object.assign(a,u);a.body.visible=a.live=true;a.hp=def[1];a.burn=0;a.slow=0
+   }
+   continue
+  }
+  if(a.burn>0){
+   a.burn-=dt
+   if((a.burnWait-=dt)<=0){a.burnWait=.29;burst(a.x,.89,a.z,0xff6212,3);reward(a,a.owner,5);if(!a.live)continue}
+  }
+  let near=live.filter(v=>!v.safe||!bad).sort((v,b)=>dist(v,a)-dist(b,a))[0],d=near?dist(near,a):150
+  if(!a.follow&&actives().every(p=>dist(a,p)>46)){a.body.position.set(a.x,0,a.z);continue}
+  let speed=def[2]*(bad?1.12+s.realm*.11:1),ang=a.turn,walking=true
+  a.cd-=dt;a.hurt=Math.max(0,a.hurt-dt)
+  if(near&&(d<(bad?(id===10?28:16):id===11?3:12)||a.follow)){
+   ang=Math.atan2(near.x-a.x,near.z-a.z)
+   if(bad){
+    let rangeHit=id===1?1.27:def[5]*1.18
+    if(d<=rangeHit&&wet(near.x,near.z)===fish&&obstruction(a.x,1,a.z,sin(ang),0,cos(ang),d)>=d-.2){
+     walking=false
+     if(a.cd<=0&&Math.abs(near.y)<1.17){a.cd=1.42;damage(near,def[3])}
+    }else if(!fish&&!wet(near.x,near.z)&&d>1.8&&(id===16||a.detour>t)){
+     ang=seek(a,near)??ang
+    }
+    if(fish&&a.cd<0){a.leap=.83;a.cd=3.5}
+   }else if(id===11||id===14&&!a.follow){walking=false}
+   else{walking=d>(a.follow?1.77:5.76);speed=a.follow?Math.min(7.5,d*1.35):2.32}
+  }else{
+   if((a.wander-=dt)<=0){a.turn=rand()*tau;a.wander=range(1,4)}
+   speed*=.37;walking=a.wander>1;if(dist(a,a.home)>8){ang=Math.atan2(a.home.x-a.x,a.home.z-a.z);walking=true}
+  }
+  if(a.slow>0){speed*=.28;a.slow-=dt}
+  if(a.hurt>0)speed*=-.63
+  if(id===17||id===24)speed*=Math.abs(sin(a.walk+a.phase))*1.76
+  if(walking){
+   let ox=a.x,oz=a.z
+   walkMob(a,sin(ang)*dt*speed,cos(ang)*dt*speed)
+   if(hypot(a.x-ox,a.z-oz)<.33*dt*speed&&!(near&&wet(near.x,near.z)!==fish&&d<16)){
+    a.detour=t+3.1
+    if(!a.sideTime||a.sideTime<t){a.sideTime=t+1.23;a.side=rand()<.5?1:-1}
+    walkMob(a,a.side*cos(ang)*dt*speed,-a.side*sin(ang)*dt*speed)
+   }
+   if(a.follow&&near&&d>17&&!wet(near.x,near.z))Object.assign(a,openSpot(near.x,near.z,2.1,3.8))
+   if(bad)for(let b of mobs)if(b!==a&&b.live&&enemy(b.id)&&dist(a,b)<1.07){
+    let m=dist(a,b)||1;walkMob(a,(a.x-b.x)*dt/m,(a.z-b.z)*dt/m)
+   }
+  }
+  a.walk+=dt*(walking?6:1.82)
+  if(a.leap)a.leap=Math.max(0,a.leap-dt)
+  a.body.position.set(a.x,Math.sin((a.leap||0)*pi)*1.25,a.z);a.body.rotation.y=ang;a.body.rotation.x=-a.hurt*.94
+  a.body.visible=true
+  animateActor(a.body,a.walk+a.phase,walking?.82:.13,id)
+ }
+}
+
